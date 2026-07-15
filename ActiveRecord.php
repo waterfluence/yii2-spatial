@@ -30,12 +30,13 @@ class ActiveRecord extends YiiActiveRecord
      * @return object|\yii\db\ActiveQuery
      * @throws \yii\base\InvalidConfigException
      */
+    #[\Override]
     public static function find()
     {
-        return Yii::createObject(ActiveQuery::class, [get_called_class()]);
+        return Yii::createObject(ActiveQuery::class, [static::class]);
     }
 
-    public static function isSpatial($column)
+    public static function isSpatial($column): bool
     {
         $spatialFields = [
             'point',
@@ -48,7 +49,7 @@ class ActiveRecord extends YiiActiveRecord
             'geometrycollection'
         ];
 
-        return $column ? in_array($column->dbType, $spatialFields) : false;
+        return $column && in_array($column->dbType, $spatialFields);
     }
 
     protected $_saved = [];
@@ -58,6 +59,7 @@ class ActiveRecord extends YiiActiveRecord
      * @return bool
      * @throws \yii\base\InvalidConfigException
      */
+    #[\Override]
     public function beforeSave($insert)
     {
         $r = parent::beforeSave($insert);
@@ -83,7 +85,8 @@ class ActiveRecord extends YiiActiveRecord
      * @param bool $insert
      * @param array $changedAttributes
      */
-    public function afterSave($insert, $changedAttributes)
+    #[\Override]
+    public function afterSave($insert, $changedAttributes): void
     {
         foreach ($this->_saved as $field => $attr) {
             $this->setAttribute($field, $attr);
@@ -94,7 +97,8 @@ class ActiveRecord extends YiiActiveRecord
     /**
      * @throws \yii\base\InvalidConfigException
      */
-    public function afterFind()
+    #[\Override]
+    public function afterFind(): void
     {
         parent::afterFind();
 
@@ -104,7 +108,7 @@ class ActiveRecord extends YiiActiveRecord
                 $field = $column->name;
                 $attr = $this->getAttribute($field);    // get WKT
                 if ($attr) {
-                    if (YII_DEBUG && preg_match('/[\\x80-\\xff]+/', $attr)) {
+                    if (YII_DEBUG && preg_match('/[\\x80-\\xff]+/', (string) $attr)) {
                         /* If you get an exception here, it probably means you have overridden find()
                              and did not return sjaakp\spatial\ActiveQuery. */
                         throw new InvalidCallException('Spatial attribute not converted.');
@@ -121,9 +125,8 @@ class ActiveRecord extends YiiActiveRecord
      * Override this function to set more Feature properties
      * @param $field
      * @param $geometry
-     * @return array
      */
-    public function featureProperties($field, $geometry)
+    public function featureProperties($field, $geometry): array
     {
         return [ 'id' => $this->getPrimaryKey() ];
     }
