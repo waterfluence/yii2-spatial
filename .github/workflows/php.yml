@@ -1,0 +1,35 @@
+name: PHP
+
+on:
+  push:
+    branches: [ update-geophp, master ]
+  pull_request:
+    branches: [ update-geophp, master ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '8.2', '8.3', '8.4' ]
+    name: PHP ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: intl, pdo_mysql, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict --no-check-all
+
+      - name: Lint PHP sources
+        run: |
+          for f in ActiveQuery.php ActiveRecord.php SpatialHelper.php; do
+            php -l "$f"
+          done
