@@ -9,3 +9,6 @@ themes/classic/views/
 /vendor
 /auth.json
 /composer.lock
+/phpunit.phar
+/.phpunit.cache
+/phpunit.xml
