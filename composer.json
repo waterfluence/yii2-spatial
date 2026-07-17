@@ -24,7 +24,7 @@
     "require": {
         "php": ">=8.2",
         "yiisoft/yii2": "*",
-        "funiq/geophp": "v2.0.3"
+        "funiq/geophp": "^2.1.0"
     },
     "require-dev": {
         "rector/rector": "^2.0"
