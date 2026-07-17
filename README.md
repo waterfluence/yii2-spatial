@@ -7,7 +7,19 @@ ActiveRecord with spatial attributes. Those attributes are transformed from the 
 
 **Notice that this extension is intended to be used with a MySQL database exclusively.**
 
-Version 1.1.1 is compatible with MySQL 8.x
+Compatible with MySQL 8.x.
+
+## Requirements ##
+
+- PHP `>= 8.2` (tested on 8.2, 8.3 and 8.4)
+- [`yiisoft/yii2`](https://www.yiiframework.com/)
+- [`funiq/geophp`](https://github.com/funiq/geoPHP) `^2.1.0` (this fork tracks
+  `waterfluence/geoPHP`, which ships the PHP-8.3-capable `v2.1.0` tag)
+
+> This is the `waterfluence` fork of [`sjaakp/yii2-spatial`](https://github.com/sjaakp/yii2-spatial),
+> modernized for PHP 8.3. `funiq/geophp` is resolved through the VCS repository
+> declared in `composer.json`; keep that `repositories` entry in the consuming
+> app's `composer.json`.
 
 ## Installation ##
 
@@ -65,11 +77,15 @@ Change the query so that it finds the model(s) nearest to the point given by `$f
 - `$attribute` - `string` attribute name of `Point` in the model.
 - `$radius` - `number` search radius in kilometers. Default `100`.
 
+> **Known limitation:** the `string` (GeoJSON) form of `$from` is currently
+> broken — `nearest()` calls `SpatialHelper::jsonToGeom()`, which does not exist,
+> and fatals. Use the `array` form `[<lng>, <lat>]` until this is fixed.
+
 Example usages:
 
     $here = [4.9, 52.3];     // longitude and latitude of my place
 
-	$here2 = '{"type":"Point","coordinates":[4.9,52.3]}';	// another representation
+	$here2 = '{"type":"Point","coordinates":[4.9,52.3]}';	// another representation (see limitation above)
      
 
 	$nearestModel = <model>::find()->nearest($here, <attributeName>, 200)->one();    // search radius is 200 km
@@ -77,6 +93,55 @@ Example usages:
 	$fiveNearestModels =  <model>::find()->nearest($here, <attributeName>)->limit(5)->all();	// search radius is 100 km (default)
     
 	$dataProvider = new ActiveDataProvider([ 'query' => <model>::find()->nearest($here, <attributeName>) ]);
+
+## Development ##
+
+A two-version PHP-CLI Docker environment is included so the extension can be
+exercised on both the minimum supported version (8.2) and the target (8.3). It
+is CLI + Composer only — the spatial database tests run against MySQL (see
+[Testing](#testing-)).
+
+Build the images:
+
+    docker compose build
+
+Install dependencies (the `funiq/geophp` VCS repo is fetched over `git://`;
+inside the container this resolves anonymously):
+
+    docker compose run --rm php83 composer install
+
+Common tasks:
+
+    docker compose run --rm php83 composer update                     # refresh the lock
+    docker compose run --rm php83 vendor/bin/rector process --dry-run  # modernization check
+    docker compose run --rm php83 php -l SpatialHelper.php             # lint a source file
+    docker compose run --rm php82 composer install                    # lower-bound (PHP 8.2) check
+
+> `vendor/` is shared through the bind mount, so re-run `composer install` in the
+> target container when switching PHP versions (or pass `--ignore-platform-reqs`).
+
+## Testing ##
+
+Tests use PHPUnit. There are two suites:
+
+- **`unit`** — pure-logic tests (no database). Covers the `SpatialHelper`
+  GeoJSON/WKT/KML/GPX/GeoRSS converters and `ActiveRecord::isSpatial()`.
+- **`db`** — integration tests for the save/find round trip and `nearest()`.
+  They require a live MySQL and **self-skip** unless `SPATIAL_TEST_DSN` is set.
+
+Run the unit suite in Docker:
+
+    docker compose run --rm php83 vendor/bin/phpunit --testsuite unit
+    docker compose run --rm php82 vendor/bin/phpunit --testsuite unit   # PHP 8.2
+
+Run the database suite against your own MySQL:
+
+    SPATIAL_TEST_DSN="mysql:host=127.0.0.1;dbname=spatial_test" \
+    SPATIAL_TEST_USER=root SPATIAL_TEST_PASS=secret \
+    vendor/bin/phpunit --testsuite db
+
+CI (`.github/workflows/php.yml`) runs `composer validate`, a `php -l` lint, and
+the unit suite across PHP 8.2 / 8.3 / 8.4.
 
 ## Thanks
  - **fpolito** for finding a very subtle bug.
