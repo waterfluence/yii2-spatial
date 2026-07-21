@@ -38,7 +38,7 @@ class ActiveQuery extends YiiActiveQuery
      * @link https://en.wikipedia.org/wiki/Haversine_formula
      * @link https://stackoverflow.com/questions/28254863/mysql-geospacial-search-using-haversine-formula-returns-null-on-same-point (thanks: fpolito)
      */
-    public function nearest($from, $attribute, $radius = 100)
+    public function nearest($from, $attribute, $radius = 100): static
     {
         $lenPerDegree = 111.045;    // km per degree latitude; for miles, use 69.0
 
@@ -102,6 +102,7 @@ class ActiveQuery extends YiiActiveQuery
      * @param $db
      * @return bool|false|string|null
      */
+    #[\Override]
     protected function queryScalar($selectExpression, $db)
     {
         $this->_skipPrep = true;
@@ -115,6 +116,7 @@ class ActiveQuery extends YiiActiveQuery
      * @return YiiActiveQuery|\yii\db\Query
      * @throws \yii\base\InvalidConfigException
      */
+    #[\Override]
     public function prepare($builder)
     {
         if (! $this->_skipPrep) {   // skip in case of queryScalar; it's not needed, and we get an SQL error (duplicate column names)

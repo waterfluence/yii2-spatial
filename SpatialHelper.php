@@ -47,7 +47,7 @@ abstract class SpatialHelper
     public static function wktToGeom($wkt)
     {
         $json = self::wktToJson($wkt);
-        return json_decode($json);
+        return json_decode((string) $json);
     }
 
     /**
