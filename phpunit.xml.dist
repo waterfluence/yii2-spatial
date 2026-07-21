@@ -11,8 +11,9 @@
             <directory>tests/unit</directory>
         </testsuite>
         <testsuite name="db">
-            <!-- Integration tests: require a live MySQL/MariaDB with spatial support.
-                 Run these from the parent app, or set SPATIAL_TEST_DSN (see tests/db). -->
+            <!-- Integration tests (tests/db/SpatialActiveRecordDbTest): require a live
+                 MySQL/MariaDB with spatial support. Run these from the parent app, or
+                 set SPATIAL_TEST_DSN (see tests/db). -->
             <directory>tests/db</directory>
         </testsuite>
     </testsuites>

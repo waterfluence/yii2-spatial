@@ -16,8 +16,8 @@ use yii\db\Connection;
  * MySQL/MariaDB with spatial support — they are NOT run by the default unit
  * suite in CI. Point them at a database with:
  *
- *   SPATIAL_TEST_DSN="mysql:host=127.0.0.1;dbname=spatial_test" \
- *   SPATIAL_TEST_USER=root SPATIAL_TEST_PASS=secret \
+ *   SPATIAL_TEST_DSN="mysql:host=<MYSQL_HOST>;dbname=<MYSQL_DATABASE>" \
+ *   SPATIAL_TEST_USER=<MYSQL_USER> SPATIAL_TEST_PASS=<MYSQL_PASSWORD> \
  *   php phpunit.phar --testsuite db
  *
  * The parent app (waterfluence/commercial) runs the equivalent coverage via its
