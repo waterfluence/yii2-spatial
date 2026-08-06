@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         failOnWarning="true"
+         failOnNotice="true"
+         cacheDirectory=".phpunit.cache">
+    <testsuites>
+        <testsuite name="unit">
+            <directory>tests/unit</directory>
+        </testsuite>
+        <testsuite name="db">
+            <!-- Integration tests (tests/db/SpatialActiveRecordDbTest): require a live
+                 MySQL/MariaDB with spatial support. Run these from the parent app, or
+                 set SPATIAL_TEST_DSN (see tests/db). -->
+            <directory>tests/db</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <file>ActiveQuery.php</file>
+            <file>ActiveRecord.php</file>
+            <file>SpatialHelper.php</file>
+        </include>
+    </source>
+    <php>
+        <!-- Yii2 defines YII_DEBUG; several code paths in ActiveRecord depend on it. -->
+        <const name="YII_DEBUG" value="true"/>
+        <const name="YII_ENV" value="test"/>
+    </php>
+</phpunit>
